@@ -1,0 +1,110 @@
+import { Routes, Route } from 'react-router-dom'
+
+import MainLayout from '../layouts/MainLayout'
+import AuthLayout from '../layouts/AuthLayout'
+import ProtectedRoute from './ProtectedRoute'
+
+// Temporary placeholder pages
+const PlaceholderPage = ({ title }) => {
+  return (
+    <div className="container py-5">
+      <h1>{title}</h1>
+      <p>This page is under development.</p>
+    </div>
+  )
+}
+
+const AppRoutes = () => {
+  return (
+    <Routes>
+
+      {/* Main Website Layout */}
+      <Route element={<MainLayout />}>
+
+        {/* Public Routes */}
+        <Route
+          path="/"
+          element={<PlaceholderPage title="Home" />}
+        />
+
+        <Route
+          path="/shop"
+          element={<PlaceholderPage title="Shop All Products" />}
+        />
+
+        <Route
+          path="/shop/men"
+          element={<PlaceholderPage title="Men's Collection" />}
+        />
+
+        <Route
+          path="/shop/women"
+          element={<PlaceholderPage title="Women's Collection" />}
+        />
+
+        <Route
+          path="/product/:slug"
+          element={<PlaceholderPage title="Product Details" />}
+        />
+
+        <Route
+          path="/cart"
+          element={<PlaceholderPage title="Shopping Cart" />}
+        />
+
+        {/* Protected Customer Routes */}
+        <Route
+          path="/wishlist"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="My Wishlist" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="My Account" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="My Orders" />
+            </ProtectedRoute>
+          }
+        />
+
+      </Route>
+
+      {/* Authentication Layout */}
+      <Route element={<AuthLayout />}>
+
+        <Route
+          path="/login"
+          element={<PlaceholderPage title="Customer Login" />}
+        />
+
+        <Route
+          path="/register"
+          element={<PlaceholderPage title="Customer Registration" />}
+        />
+
+      </Route>
+
+      {/* 404 Page */}
+      <Route
+        path="*"
+        element={<PlaceholderPage title="404 - Page Not Found" />}
+      />
+
+    </Routes>
+  )
+}
+
+export default AppRoutes
