@@ -27,3 +27,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Database backups
+database_backup/
