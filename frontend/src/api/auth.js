@@ -40,3 +40,13 @@ export const logoutUser = async () => {
   clearAccessToken()
   return response
 }
+
+// Customer registration
+export const registerUser = async (userData) => {
+  const response = await apiClient.post(
+    '/auth/register/',
+    userData
+  )
+
+  return response.data
+}

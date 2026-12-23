@@ -12,7 +12,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import LoginSerializer
+from .serializers import LoginSerializer, RegisterSerializer
 
 
 def enforce_csrf(request):
@@ -72,6 +72,37 @@ def csrf_view(request):
     })
 
 
+# Customer Registration
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register_view(request):
+
+    csrf_failure = enforce_csrf(request)
+
+    if csrf_failure:
+        return csrf_failure
+
+    serializer = RegisterSerializer(data=request.data)
+
+    serializer.is_valid(raise_exception=True)
+
+    user = serializer.save()
+
+    return Response(
+        {
+            'detail': 'Account created successfully.',
+            'user': {
+                'id': user.id,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'email': user.email,
+            }
+        },
+        status=status.HTTP_201_CREATED
+    )
+
+
+# Customer Login
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login_view(request):

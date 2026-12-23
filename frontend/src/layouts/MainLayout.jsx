@@ -1,6 +1,19 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/useAuth'
 
 const MainLayout = () => {
+  const { user, isAuthenticated, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
+
   return (
     <>
       {/* Announcement Bar */}
@@ -17,8 +30,24 @@ const MainLayout = () => {
 
       {/* Navigation */}
       <nav className="border-top border-bottom">
-        <div className="container py-3">
+        <div className="container py-3 d-flex justify-content-between align-items-center">
           <p>Navigation will be implemented here.</p>
+
+          {isAuthenticated && (
+            <div>
+              <span className="me-3">
+                Welcome, {user?.first_name || user?.email}
+              </span>
+
+              <button
+                type="button"
+                className="btn btn-outline-dark btn-sm"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </nav>
 

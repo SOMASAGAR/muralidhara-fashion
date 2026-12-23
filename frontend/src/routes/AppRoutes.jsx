@@ -3,6 +3,8 @@ import { Routes, Route } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
 import ProtectedRoute from './ProtectedRoute'
+import Register from '../pages/auth/Register'
+import Login from '../pages/auth/Login'
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title }) => {
@@ -87,12 +89,12 @@ const AppRoutes = () => {
 
         <Route
           path="/login"
-          element={<PlaceholderPage title="Customer Login" />}
+          element={<Login />}
         />
 
         <Route
           path="/register"
-          element={<PlaceholderPage title="Customer Registration" />}
+          element={<Register />}
         />
 
       </Route>
