@@ -14,6 +14,8 @@ urlpatterns = [
 
     # Custom Authentication APIs
     path('api/auth/', include('accounts.urls')),
+    # Catalog APIs
+    path('api/catalog/', include('catalog.urls')),
 ]
 
 
