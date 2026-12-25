@@ -82,17 +82,18 @@ class ColourSerializer(serializers.ModelSerializer):
 class ProductImageSerializer(serializers.ModelSerializer):
 
     image = serializers.ImageField(read_only=True)
+    variant_id = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = ProductImage
         fields = [
             "id",
             "image",
+            "variant_id",
             "alt_text",
             "is_primary",
             "display_order",
         ]
-
 
 # ==========================================
 # 6. PRODUCT VARIANT SERIALIZER

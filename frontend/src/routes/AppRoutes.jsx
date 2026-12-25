@@ -7,7 +7,7 @@ import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
 import Shop from '../pages/shop/Shop'
 import CategoryProducts from '../pages/shop/CategoryProducts'
-
+import ProductDetail from '../pages/product/ProductDetail'
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title }) => {
@@ -54,7 +54,7 @@ const AppRoutes = () => {
 
         <Route
           path="/product/:slug"
-          element={<PlaceholderPage title="Product Details" />}
+          element={<ProductDetail/>}
         />
 
         <Route
