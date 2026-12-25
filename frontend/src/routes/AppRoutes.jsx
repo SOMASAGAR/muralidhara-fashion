@@ -5,6 +5,9 @@ import AuthLayout from '../layouts/AuthLayout'
 import ProtectedRoute from './ProtectedRoute'
 import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
+import Shop from '../pages/shop/Shop'
+import CategoryProducts from '../pages/shop/CategoryProducts'
+
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title }) => {
@@ -31,7 +34,12 @@ const AppRoutes = () => {
 
         <Route
           path="/shop"
-          element={<PlaceholderPage title="Shop All Products" />}
+          element={<Shop />}
+        />
+
+        <Route
+          path="/shop/:department/:category"
+          element={<CategoryProducts />}
         />
 
         <Route
