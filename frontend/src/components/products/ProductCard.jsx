@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 const formatPrice = (price) => {
@@ -8,32 +9,42 @@ const formatPrice = (price) => {
 }
 
 const ProductCard = ({ product }) => {
+  const [imageError, setImageError] = useState(false)
+
+  const imageUrl = product.primary_image
+
   return (
-    <div className="card h-100">
+    <div className="card h-100 product-card">
+
       <Link
         to={`/product/${product.slug}`}
         className="text-decoration-none text-dark"
       >
-        {product.primary_image ? (
-          <img
-            src={product.primary_image}
-            alt={product.name}
-            className="card-img-top"
-            style={{
-              height: '280px',
-              objectFit: 'cover',
-            }}
-          />
-        ) : (
-          <div
-            className="bg-light d-flex align-items-center justify-content-center"
-            style={{ height: '280px' }}
-          >
-            <span className="text-muted">No image available</span>
-          </div>
-        )}
 
+        {/* Product Image */}
+        <div className="product-card-image">
+
+          {imageUrl && !imageError ? (
+            <img
+              src={imageUrl}
+              alt={product.name}
+              className="card-img-top"
+              loading="lazy"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="product-image-fallback">
+              <i className="bi bi-image fs-1" />
+
+              <span>No image available</span>
+            </div>
+          )}
+
+        </div>
+
+        {/* Product Information */}
         <div className="card-body">
+
           <p className="text-muted small mb-1">
             {product.brand}
           </p>
@@ -45,8 +56,11 @@ const ProductCard = ({ product }) => {
           <p className="fw-bold mb-0">
             {formatPrice(product.base_price)}
           </p>
+
         </div>
+
       </Link>
+
     </div>
   )
 }

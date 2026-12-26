@@ -12,11 +12,11 @@ import ProductDetail from '../pages/product/ProductDetail'
 import Cart from '../pages/cart/cart'
 
 // Temporary placeholder pages
-const PlaceholderPage = ({ title }) => {
+const PlaceholderPage = ({ title, description }) => {
   return (
     <div className="container py-5">
       <h1>{title}</h1>
-      <p>This page is under development.</p>
+      <p>{description || 'This page is under development.'}</p>
     </div>
   )
 }
@@ -28,12 +28,18 @@ const AppRoutes = () => {
       {/* Main Website Layout */}
       <Route element={<MainLayout />}>
 
-        {/* Public Routes */}
+        {/* Home */}
         <Route
           path="/"
-          element={<PlaceholderPage title="Home" />}
+          element={
+            <PlaceholderPage
+              title="Muralidhara Fashion"
+              description="Wake Up Your Confidence."
+            />
+          }
         />
 
+        {/* Shopping */}
         <Route
           path="/shop"
           element={<Shop />}
@@ -46,14 +52,33 @@ const AppRoutes = () => {
 
         <Route
           path="/shop/men"
-          element={<PlaceholderPage title="Men's Collection" />}
+          element={
+            <PlaceholderPage title="Men's Collection" />
+          }
         />
 
         <Route
           path="/shop/women"
-          element={<PlaceholderPage title="Women's Collection" />}
+          element={
+            <PlaceholderPage title="Women's Collection" />
+          }
         />
 
+        <Route
+          path="/collections"
+          element={
+            <PlaceholderPage title="Collections" />
+          }
+        />
+
+        <Route
+          path="/new-arrivals"
+          element={
+            <PlaceholderPage title="New Arrivals" />
+          }
+        />
+
+        {/* Product Details */}
         <Route
           path="/product/:slug"
           element={<ProductDetail />}
@@ -97,6 +122,21 @@ const AppRoutes = () => {
           }
         />
 
+        {/* Brand Information */}
+        <Route
+          path="/about"
+          element={
+            <PlaceholderPage title="About Muralidhara Fashion" />
+          }
+        />
+
+        <Route
+          path="/contact"
+          element={
+            <PlaceholderPage title="Contact Us" />
+          }
+        />
+
       </Route>
 
       {/* Authentication Layout */}
@@ -117,7 +157,12 @@ const AppRoutes = () => {
       {/* 404 Page */}
       <Route
         path="*"
-        element={<PlaceholderPage title="404 - Page Not Found" />}
+        element={
+          <PlaceholderPage
+            title="404 - Page Not Found"
+            description="The page you are looking for does not exist."
+          />
+        }
       />
 
     </Routes>

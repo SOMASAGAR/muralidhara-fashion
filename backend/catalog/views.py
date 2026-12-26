@@ -1,3 +1,5 @@
+import re
+
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
@@ -97,15 +99,24 @@ class ProductListAPIView(generics.ListAPIView):
                 category__slug=category_slug
             )
 
-        # Product name search
+        # Product search
         search_query = self.request.query_params.get(
-            "search"
-        )
+            "search", ""
+        ).strip()
 
         if search_query:
-            queryset = queryset.filter(
-                name__icontains=search_query
+
+            # Extract individual words and remove punctuation.
+            search_terms = re.findall(
+                r"[a-zA-Z0-9]+",
+                search_query
             )
+
+            # Every search term must appear in the product name.
+            for term in search_terms:
+                queryset = queryset.filter(
+                    name__icontains=term
+                )
 
         return queryset.order_by("-created_at")
 
