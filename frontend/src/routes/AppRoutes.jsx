@@ -3,11 +3,13 @@ import { Routes, Route } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
 import ProtectedRoute from './ProtectedRoute'
+
 import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
 import Shop from '../pages/shop/Shop'
 import CategoryProducts from '../pages/shop/CategoryProducts'
 import ProductDetail from '../pages/product/ProductDetail'
+import Cart from '../pages/cart/cart'
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title }) => {
@@ -54,12 +56,17 @@ const AppRoutes = () => {
 
         <Route
           path="/product/:slug"
-          element={<ProductDetail/>}
+          element={<ProductDetail />}
         />
 
+        {/* Protected Shopping Cart */}
         <Route
           path="/cart"
-          element={<PlaceholderPage title="Shopping Cart" />}
+          element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          }
         />
 
         {/* Protected Customer Routes */}

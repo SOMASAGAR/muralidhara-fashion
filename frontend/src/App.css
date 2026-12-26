@@ -292,6 +292,73 @@
   }
 }
 
+/* --------------------------------------------------
+   07.01 ADD TO CART
+   -------------------------------------------------- */
+
+.product-cart-actions {
+  width: 100%;
+  max-width: 420px;
+}
+
+.product-add-to-cart {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.product-add-to-cart:hover:not(:disabled) {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: var(--color-white);
+  transform: translateY(-2px);
+}
+
+.product-add-to-cart:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.product-add-to-cart:disabled {
+  background: #9CA3AF;
+  border-color: #9CA3AF;
+  color: #FFFFFF;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.product-cart-actions .alert {
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 6px;
+  margin-bottom: 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 575.98px) {
+  .product-cart-actions {
+    max-width: 100%;
+  }
+
+  .product-add-to-cart {
+    min-height: 48px;
+    font-size: 14px;
+  }
+}
+
 /* ==================================================
    08. AUTHENTICATION
    ================================================== */
@@ -543,6 +610,156 @@
    09. CART
    ================================================== */
 
+.cart-page {
+  min-height: 65vh;
+  padding-top: 55px !important;
+  padding-bottom: 70px !important;
+  background: #ffffff;
+}
+
+.cart-page h1 {
+  color: var(--color-primary);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.cart-page h5 {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.cart-page .card {
+  border: 1px solid rgba(16, 28, 48, 0.10) !important;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cart-page .card-body {
+  padding: 20px;
+}
+
+.cart-page .card img {
+  background: var(--color-ivory);
+  object-fit: cover;
+}
+
+.cart-page .text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+/* Quantity Controls */
+
+.cart-page .btn-group .btn {
+  min-width: 38px;
+  min-height: 38px;
+  border-color: var(--color-border);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.cart-page .btn-group .btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.cart-page .btn-group span {
+  min-width: 42px;
+  background: #ffffff;
+  cursor: default;
+}
+
+/* Remove Item */
+
+.cart-page .btn-outline-danger {
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.cart-page .btn-outline-danger:hover {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+/* Order Summary */
+
+.cart-page .card .fw-bold {
+  color: var(--color-primary);
+}
+
+.cart-page .card .btn-dark {
+  min-height: 48px;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.cart-page .card .btn-dark:hover:not(:disabled) {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+}
+
+/* Empty Cart */
+
+.cart-empty {
+  background: var(--color-ivory);
+  border: 1px solid rgba(16, 28, 48, 0.08);
+  border-radius: 12px;
+  padding: 65px 20px !important;
+}
+
+.cart-empty h3 {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.cart-empty .btn-dark {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  padding: 11px 25px;
+}
+
+/* Cart Responsive Design */
+
+@media (max-width: 991.98px) {
+  .cart-page {
+    padding-top: 40px !important;
+    padding-bottom: 50px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cart-page {
+    padding-top: 25px !important;
+    padding-bottom: 40px !important;
+  }
+
+  .cart-page h1 {
+    font-size: 27px;
+  }
+
+  .cart-page .card-body {
+    padding: 14px;
+  }
+
+  .cart-page .card img {
+    height: 120px !important;
+  }
+
+  .cart-page .card h5 {
+    font-size: 15px;
+  }
+
+  .cart-page .btn-group .btn {
+    min-width: 32px;
+    padding: 5px 9px;
+  }
+
+  .cart-empty {
+    padding: 45px 15px !important;
+  }
+}
 
 /* ==================================================
    10. WISHLIST

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
+
 import { getProductDetail } from '../../api/catalog'
+import { useCart } from '../../context/useCart'
+import { useAuth } from '../../context/useAuth'
 
 // Format prices in Indian Rupees
 const formatPrice = (price) => {
@@ -34,13 +37,22 @@ const getSize = (variant) => {
 
 const ProductDetail = () => {
   const { slug } = useParams()
+  const navigate = useNavigate()
+
+  const { addItem } = useCart()
+  const { isAuthenticated } = useAuth()
 
   const [product, setProduct] = useState(null)
   const [selectedImage, setSelectedImage] = useState(null)
   const [selectedColourId, setSelectedColourId] = useState(null)
   const [selectedSizeId, setSelectedSizeId] = useState(null)
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const [addingToCart, setAddingToCart] = useState(false)
+  const [cartMessage, setCartMessage] = useState('')
+  const [cartError, setCartError] = useState('')
 
   // Fetch product details
   useEffect(() => {
@@ -142,7 +154,7 @@ const ProductDetail = () => {
     return Array.from(sizeMap.values())
   }, [variants, selectedColourId])
 
-  // Find the selected size-colour variant
+  // Find selected size-colour variant
   const selectedVariant = variants.find((variant) => {
     const colour = getColour(variant)
     const size = getSize(variant)
@@ -182,7 +194,7 @@ const ProductDetail = () => {
       : images.filter((image) => image.variant_id == null)
   }, [product, variants, selectedColourId])
 
-  // Determine the image to display
+  // Determine image to display
   const displayedImage =
     galleryImages.find(
       (image) => image.id === selectedImage?.id
@@ -190,6 +202,44 @@ const ProductDetail = () => {
     galleryImages.find((image) => image.is_primary) ||
     galleryImages[0] ||
     null
+
+  // Add product variant to cart
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    if (
+      !selectedVariant ||
+      !selectedVariant.is_available ||
+      selectedVariant.stock_quantity <= 0
+    ) {
+      setCartError('Please select an available product variant.')
+      return
+    }
+
+    try {
+      setAddingToCart(true)
+      setCartMessage('')
+      setCartError('')
+
+      await addItem(selectedVariant.id, 1)
+
+      setCartMessage('Product added to your cart successfully.')
+    } catch (err) {
+      const errorData = err.response?.data
+
+      setCartError(
+        errorData?.detail ||
+        errorData?.quantity?.[0] ||
+        errorData?.variant_id?.[0] ||
+        'Unable to add this product to your cart. Please try again.'
+      )
+    } finally {
+      setAddingToCart(false)
+    }
+  }
 
   // Loading state
   if (loading) {
@@ -217,6 +267,10 @@ const ProductDetail = () => {
       </div>
     )
   }
+
+  const isVariantAvailable =
+    selectedVariant?.is_available &&
+    selectedVariant?.stock_quantity > 0
 
   return (
     <div className="container product-detail-page">
@@ -323,6 +377,8 @@ const ProductDetail = () => {
                       type="button"
                       onClick={() => {
                         setSelectedColourId(colour.id)
+                        setCartMessage('')
+                        setCartError('')
 
                         const firstSizeVariant = variants.find(
                           (variant) =>
@@ -376,9 +432,11 @@ const ProductDetail = () => {
                       <button
                         key={size.id}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           setSelectedSizeId(size.id)
-                        }
+                          setCartMessage('')
+                          setCartError('')
+                        }}
                         aria-pressed={isSelected}
                         className={`product-size-button ${
                           isSelected ? 'active' : ''
@@ -399,8 +457,7 @@ const ProductDetail = () => {
             {/* Stock Availability */}
             <div className="product-stock-status">
               {selectedVariant ? (
-                selectedVariant.is_available &&
-                selectedVariant.stock_quantity > 0 ? (
+                isVariantAvailable ? (
                   <p className="text-success fw-semibold">
                     In Stock — {selectedVariant.stock_quantity} available
                   </p>
@@ -414,6 +471,56 @@ const ProductDetail = () => {
                   Select an available size and colour.
                 </p>
               )}
+            </div>
+
+            {/* Add to Cart */}
+            <div className="product-cart-actions mt-4">
+
+              <button
+                type="button"
+                className="btn btn-dark product-add-to-cart"
+                onClick={handleAddToCart}
+                disabled={
+                  addingToCart ||
+                  !selectedVariant ||
+                  !isVariantAvailable
+                }
+              >
+                {addingToCart ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true"
+                    />
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-bag-plus me-2" />
+                    Add to Cart
+                  </>
+                )}
+              </button>
+
+              {cartMessage && (
+                <div
+                  className="alert alert-success mt-3"
+                  role="status"
+                >
+                  <i className="bi bi-check-circle me-2" />
+                  {cartMessage}
+                </div>
+              )}
+
+              {cartError && (
+                <div
+                  className="alert alert-danger mt-3"
+                  role="alert"
+                >
+                  {cartError}
+                </div>
+              )}
+
             </div>
 
           </div>
