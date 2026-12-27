@@ -10,6 +10,7 @@ import Shop from '../pages/shop/Shop'
 import CategoryProducts from '../pages/shop/CategoryProducts'
 import ProductDetail from '../pages/product/ProductDetail'
 import Cart from '../pages/cart/cart'
+import Wishlist from '../pages/wishlist/Wishlist'
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title, description }) => {
@@ -40,10 +41,7 @@ const AppRoutes = () => {
         />
 
         {/* Shopping */}
-        <Route
-          path="/shop"
-          element={<Shop />}
-        />
+        <Route path="/shop" element={<Shop />} />
 
         <Route
           path="/shop/:department/:category"
@@ -52,30 +50,22 @@ const AppRoutes = () => {
 
         <Route
           path="/shop/men"
-          element={
-            <PlaceholderPage title="Men's Collection" />
-          }
+          element={<PlaceholderPage title="Men's Collection" />}
         />
 
         <Route
           path="/shop/women"
-          element={
-            <PlaceholderPage title="Women's Collection" />
-          }
+          element={<PlaceholderPage title="Women's Collection" />}
         />
 
         <Route
           path="/collections"
-          element={
-            <PlaceholderPage title="Collections" />
-          }
+          element={<PlaceholderPage title="Collections" />}
         />
 
         <Route
           path="/new-arrivals"
-          element={
-            <PlaceholderPage title="New Arrivals" />
-          }
+          element={<PlaceholderPage title="New Arrivals" />}
         />
 
         {/* Product Details */}
@@ -99,7 +89,7 @@ const AppRoutes = () => {
           path="/wishlist"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="My Wishlist" />
+              <Wishlist />
             </ProtectedRoute>
           }
         />
@@ -125,16 +115,12 @@ const AppRoutes = () => {
         {/* Brand Information */}
         <Route
           path="/about"
-          element={
-            <PlaceholderPage title="About Muralidhara Fashion" />
-          }
+          element={<PlaceholderPage title="About Muralidhara Fashion" />}
         />
 
         <Route
           path="/contact"
-          element={
-            <PlaceholderPage title="Contact Us" />
-          }
+          element={<PlaceholderPage title="Contact Us" />}
         />
 
       </Route>
@@ -142,15 +128,9 @@ const AppRoutes = () => {
       {/* Authentication Layout */}
       <Route element={<AuthLayout />}>
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+        <Route path="/register" element={<Register />} />
 
       </Route>
 

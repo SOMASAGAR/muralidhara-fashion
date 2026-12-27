@@ -8,10 +8,16 @@ import {
 
 import { useAuth } from '../context/useAuth'
 import { useCart } from '../context/useCart'
+import { useWishlist } from '../context/useWishlist'
 
 const MainLayout = () => {
   const { user, isAuthenticated, logout } = useAuth()
-  const { totalItems } = useCart()
+const { totalItems } = useCart()
+const { items: wishlistItems } = useWishlist()
+
+const wishlistCount = isAuthenticated
+  ? wishlistItems.length
+  : 0
 
   const navigate = useNavigate()
 
@@ -125,9 +131,13 @@ const MainLayout = () => {
               <Link
                 to="/wishlist"
                 className="mf-icon-button"
-                aria-label="Wishlist"
+                aria-label={`Wishlist, ${wishlistCount} saved items`}
               >
                 <i className="bi bi-heart" />
+
+                <span className="mf-cart-count">
+                  {wishlistCount}
+                </span>
               </Link>
 
               <Link

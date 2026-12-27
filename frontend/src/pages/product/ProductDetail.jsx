@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getProductDetail } from '../../api/catalog'
 import { useCart } from '../../context/useCart'
 import { useAuth } from '../../context/useAuth'
+import { useWishlist } from '../../context/useWishlist'
 
 // Format prices in Indian Rupees
 const formatPrice = (price) => {
@@ -42,6 +43,13 @@ const ProductDetail = () => {
   const { addItem } = useCart()
   const { isAuthenticated } = useAuth()
 
+  const {
+    items: wishlistItems,
+    addItem: addWishlistItem,
+    removeItem: removeWishlistItem,
+    isInWishlist,
+  } = useWishlist()
+
   const [product, setProduct] = useState(null)
   const [selectedImage, setSelectedImage] = useState(null)
   const [selectedColourId, setSelectedColourId] = useState(null)
@@ -53,6 +61,10 @@ const ProductDetail = () => {
   const [addingToCart, setAddingToCart] = useState(false)
   const [cartMessage, setCartMessage] = useState('')
   const [cartError, setCartError] = useState('')
+
+  const [wishlistLoading, setWishlistLoading] = useState(false)
+  const [wishlistMessage, setWishlistMessage] = useState('')
+  const [wishlistError, setWishlistError] = useState('')
 
   // Fetch product details
   useEffect(() => {
@@ -202,6 +214,55 @@ const ProductDetail = () => {
     galleryImages.find((image) => image.is_primary) ||
     galleryImages[0] ||
     null
+
+  // Check whether product is in wishlist
+  const savedInWishlist = product
+    ? isInWishlist(product.id)
+    : false
+
+  // Add or remove product from wishlist
+  const handleWishlistToggle = async () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    if (wishlistLoading || !product) return
+
+    setWishlistLoading(true)
+    setWishlistMessage('')
+    setWishlistError('')
+
+    try {
+      if (savedInWishlist) {
+        const wishlistItem = wishlistItems.find(
+          (item) => item.product?.id === product.id
+        )
+
+        if (wishlistItem) {
+          await removeWishlistItem(wishlistItem.id)
+
+          setWishlistMessage(
+            'Product removed from your wishlist.'
+          )
+        }
+      } else {
+        await addWishlistItem(product.id)
+
+        setWishlistMessage(
+          'Product added to your wishlist.'
+        )
+      }
+    } catch (err) {
+      setWishlistError(
+        err.response?.data?.detail ||
+        err.message ||
+        'Unable to update your wishlist. Please try again.'
+      )
+    } finally {
+      setWishlistLoading(false)
+    }
+  }
 
   // Add product variant to cart
   const handleAddToCart = async () => {
@@ -473,9 +534,66 @@ const ProductDetail = () => {
               )}
             </div>
 
-            {/* Add to Cart */}
+            {/* Wishlist and Cart Actions */}
             <div className="product-cart-actions mt-4">
 
+              {/* Wishlist Button */}
+              <button
+                type="button"
+                className={`btn ${
+                  savedInWishlist
+                    ? 'btn-outline-danger'
+                    : 'btn-outline-dark'
+                } w-100 mb-3`}
+                onClick={handleWishlistToggle}
+                disabled={wishlistLoading}
+                aria-pressed={savedInWishlist}
+              >
+                {wishlistLoading ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true"
+                    />
+                    Updating Wishlist...
+                  </>
+                ) : (
+                  <>
+                    <i
+                      className={`bi ${
+                        savedInWishlist
+                          ? 'bi-heart-fill'
+                          : 'bi-heart'
+                      } me-2`}
+                    />
+                    {savedInWishlist
+                      ? 'Remove from Wishlist'
+                      : 'Add to Wishlist'}
+                  </>
+                )}
+              </button>
+
+              {/* Wishlist Feedback */}
+              {wishlistMessage && (
+                <div
+                  className="alert alert-success mt-2"
+                  role="status"
+                >
+                  <i className="bi bi-check-circle me-2" />
+                  {wishlistMessage}
+                </div>
+              )}
+
+              {wishlistError && (
+                <div
+                  className="alert alert-danger mt-2"
+                  role="alert"
+                >
+                  {wishlistError}
+                </div>
+              )}
+
+              {/* Add to Cart Button */}
               <button
                 type="button"
                 className="btn btn-dark product-add-to-cart"
@@ -502,6 +620,7 @@ const ProductDetail = () => {
                 )}
               </button>
 
+              {/* Cart Feedback */}
               {cartMessage && (
                 <div
                   className="alert alert-success mt-3"

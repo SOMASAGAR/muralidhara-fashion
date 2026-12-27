@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'catalog',
     'cart',
     'orders',
+    'wishlist',
 
     # Third-party applications
     'rest_framework',
