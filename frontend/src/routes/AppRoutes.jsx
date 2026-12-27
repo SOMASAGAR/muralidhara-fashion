@@ -12,6 +12,9 @@ import ProductDetail from '../pages/product/ProductDetail'
 import Cart from '../pages/cart/cart'
 import Wishlist from '../pages/wishlist/Wishlist'
 
+import Checkout from '../pages/orders/Checkout'
+import OrderSuccess from '../pages/orders/OrderSuccess'
+
 // Temporary placeholder pages
 const PlaceholderPage = ({ title, description }) => {
   return (
@@ -80,6 +83,26 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <Cart />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected Checkout */}
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected Order Confirmation */}
+        <Route
+          path="/order-success"
+          element={
+            <ProtectedRoute>
+              <OrderSuccess />
             </ProtectedRoute>
           }
         />

@@ -268,17 +268,12 @@ const Cart = () => {
                     <strong>{formatPrice(subtotal)}</strong>
                   </div>
 
-                  <button
-                    type="button"
+                  <Link
+                    to="/checkout"
                     className="btn btn-dark w-100"
-                    disabled
                   >
                     Proceed to Checkout
-                  </button>
-
-                  <p className="small text-muted text-center mt-3 mb-0">
-                    Checkout will be available in the next development phase.
-                  </p>
+                  </Link>
 
                 </div>
               </div>

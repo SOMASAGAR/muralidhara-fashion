@@ -23,6 +23,9 @@ urlpatterns = [
 
     # Wishlist APIs
     path('api/wishlist/', include('wishlist.urls')),
+
+    # Orders APIs
+    path('api/orders/', include('orders.urls')),
 ]
 
 
