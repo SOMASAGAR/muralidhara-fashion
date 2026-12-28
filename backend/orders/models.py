@@ -1,11 +1,10 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
-from django.db import models
 from django.core.validators import MinValueValidator
+from django.db import models
 from django.utils import timezone
-
-from decimal import Decimal
 
 
 def generate_order_number():
@@ -128,6 +127,17 @@ class Order(models.Model):
         default=OrderStatus.PENDING
     )
 
+    # Cancellation and Inventory Tracking
+    stock_restored = models.BooleanField(default=False)
+
+    cancelled_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    cancellation_reason = models.TextField(blank=True)
+
+    # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

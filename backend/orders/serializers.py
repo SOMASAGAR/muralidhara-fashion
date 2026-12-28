@@ -2,6 +2,12 @@ import re
 
 from rest_framework import serializers
 
+from .models import Order, OrderItem
+
+
+# ============================================================
+# 1. SHIPPING ADDRESS SERIALIZER
+# ============================================================
 
 class ShippingAddressSerializer(serializers.Serializer):
 
@@ -56,6 +62,10 @@ class ShippingAddressSerializer(serializers.Serializer):
         return "India"
 
 
+# ============================================================
+# 2. CHECKOUT SERIALIZER
+# ============================================================
+
 class CheckoutSerializer(serializers.Serializer):
 
     customer_name = serializers.CharField(
@@ -97,3 +107,155 @@ class CheckoutSerializer(serializers.Serializer):
     def validate_email(self, value):
 
         return value.strip().lower()
+
+
+# ============================================================
+# 3. ORDER ITEM SERIALIZER
+# ============================================================
+
+class OrderItemSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = OrderItem
+
+        fields = [
+            "id",
+            "product_variant",
+            "product_name",
+            "sku",
+            "size",
+            "colour",
+            "unit_price",
+            "quantity",
+            "subtotal",
+            "created_at",
+        ]
+
+        read_only_fields = fields
+
+
+# ============================================================
+# 4. ORDER LIST SERIALIZER
+# ============================================================
+
+class OrderListSerializer(serializers.ModelSerializer):
+
+    items_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+
+        fields = [
+            "id",
+            "order_number",
+            "customer_name",
+            "email",
+            "phone",
+            "subtotal",
+            "shipping_fee",
+            "gst_amount",
+            "other_tax_amount",
+            "total_amount",
+            "payment_method",
+            "payment_status",
+            "order_status",
+            "items_count",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = fields
+
+    def get_items_count(self, obj):
+
+        return obj.items.count()
+
+
+# ============================================================
+# 5. ORDER DETAIL SERIALIZER
+# ============================================================
+
+class OrderDetailSerializer(serializers.ModelSerializer):
+
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+
+        fields = [
+            "id",
+            "order_number",
+            "customer_name",
+            "email",
+            "phone",
+            "address_line_1",
+            "address_line_2",
+            "city",
+            "state",
+            "postal_code",
+            "country",
+            "subtotal",
+            "shipping_fee",
+            "gst_amount",
+            "other_tax_amount",
+            "total_amount",
+            "payment_method",
+            "payment_status",
+            "order_status",
+            "stock_restored",
+            "cancelled_at",
+            "cancellation_reason",
+            "items",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = fields
+
+
+# ============================================================
+# 6. ORDER STATUS UPDATE SERIALIZER
+# ============================================================
+
+class OrderStatusUpdateSerializer(serializers.Serializer):
+
+    order_status = serializers.ChoiceField(
+        choices=Order.OrderStatus.choices
+    )
+
+    def validate_order_status(self, value):
+
+        if value == Order.OrderStatus.CANCELLED:
+            raise serializers.ValidationError(
+                "Use the order cancellation endpoint to cancel an order."
+            )
+
+        return value
+
+
+# ============================================================
+# 7. COD PAYMENT UPDATE SERIALIZER
+# ============================================================
+
+class OrderPaymentUpdateSerializer(serializers.Serializer):
+
+    payment_status = serializers.ChoiceField(
+        choices=[
+            Order.PaymentStatus.PAID,
+        ]
+    )
+
+
+# ============================================================
+# 8. ORDER CANCELLATION SERIALIZER
+# ============================================================
+
+class OrderCancellationSerializer(serializers.Serializer):
+
+    cancellation_reason = serializers.CharField(
+        max_length=1000,
+        required=False,
+        allow_blank=True,
+        default="",
+        trim_whitespace=True,
+    )

@@ -2,7 +2,10 @@ import { Routes, Route } from 'react-router-dom'
 
 import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
+import AdminLayout from '../layouts/AdminLayout'
+
 import ProtectedRoute from './ProtectedRoute'
+import AdminRoute from './AdminRoute'
 
 import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
@@ -14,6 +17,9 @@ import Wishlist from '../pages/wishlist/Wishlist'
 
 import Checkout from '../pages/orders/Checkout'
 import OrderSuccess from '../pages/orders/OrderSuccess'
+
+import AdminOrders from '../pages/admin/AdminOrders'
+import AdminOrderDetail from '../pages/admin/AdminOrderDetail'
 
 // Temporary placeholder pages
 const PlaceholderPage = ({ title, description }) => {
@@ -28,6 +34,26 @@ const PlaceholderPage = ({ title, description }) => {
 const AppRoutes = () => {
   return (
     <Routes>
+
+      {/* Admin Routes */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminLayout />
+          </AdminRoute>
+        }
+      >
+        <Route
+          path="orders"
+          element={<AdminOrders />}
+        />
+
+        <Route
+          path="orders/:id"
+          element={<AdminOrderDetail />}
+        />
+      </Route>
 
       {/* Main Website Layout */}
       <Route element={<MainLayout />}>

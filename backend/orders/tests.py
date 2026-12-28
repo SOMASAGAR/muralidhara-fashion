@@ -19,6 +19,14 @@ from catalog.models import (
 )
 from cart.models import Cart, CartItem
 
+from rest_framework.exceptions import ValidationError
+
+from .services import (
+    create_order_from_cart,
+    cancel_order,
+    update_order_status,
+    mark_order_as_paid,
+)
 
 # ==================================================
 # 1. CHECKOUT SERIALIZER TESTS
@@ -394,3 +402,853 @@ class CheckoutAPITests(APITestCase):
         self.assertEqual(order_item.quantity, 2)
         self.assertEqual(order_item.unit_price, 799.00)
         self.assertEqual(order_item.subtotal, 1598.00)
+
+# ==================================================
+# 3. ORDER CANCELLATION SERVICE TESTS
+# ==================================================
+
+class CancellationServiceTests(TestCase):
+
+    def setUp(self):
+
+        self.user = User.objects.create_user(
+            email="cancellation@example.com",
+            password="TestPassword123!"
+        )
+
+        self.department = Department.objects.create(
+            name="Men",
+            slug="men"
+        )
+
+        self.category = Category.objects.create(
+            department=self.department,
+            name="Casual Wear",
+            slug="casual-wear"
+        )
+
+        self.product = Product.objects.create(
+            category=self.category,
+            name="Classic T-Shirt",
+            slug="classic-t-shirt",
+            description="Premium cotton T-shirt",
+            base_price="799.00",
+            brand="Muralidhara Fashion"
+        )
+
+        self.size = Size.objects.create(
+            name="Medium",
+            code="M"
+        )
+
+        self.colour = Colour.objects.create(
+            name="Black",
+            hex_code="#000000"
+        )
+
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            size=self.size,
+            colour=self.colour,
+            sku="MDF-CANCEL-TSHIRT-BLK-M",
+            price="799.00",
+            stock_quantity=10
+        )
+
+        self.cart = Cart.objects.create(user=self.user)
+
+        CartItem.objects.create(
+            cart=self.cart,
+            product_variant=self.variant,
+            quantity=2
+        )
+
+        self.checkout_data = {
+            "customer_name": "Test Customer",
+            "email": "cancellation@example.com",
+            "phone": "9876543210",
+            "shipping_address": {
+                "address_line_1": "123 Main Street",
+                "address_line_2": "",
+                "city": "Tirupati",
+                "state": "Andhra Pradesh",
+                "postal_code": "517501",
+                "country": "India"
+            },
+            "payment_method": "COD"
+        }
+
+        self.order = create_order_from_cart(
+            user=self.user,
+            checkout_data=self.checkout_data
+        )
+
+        self.variant.refresh_from_db()
+
+    def test_pending_order_cancellation_restores_stock(self):
+
+        self.assertEqual(self.variant.stock_quantity, 8)
+
+        cancelled_order = cancel_order(
+            order_id=self.order.id,
+            cancellation_reason="Customer requested cancellation."
+        )
+
+        self.variant.refresh_from_db()
+        cancelled_order.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+        self.assertEqual(
+            cancelled_order.order_status,
+            Order.OrderStatus.CANCELLED
+        )
+
+        self.assertTrue(cancelled_order.stock_restored)
+        self.assertIsNotNone(cancelled_order.cancelled_at)
+
+        self.assertEqual(
+            cancelled_order.cancellation_reason,
+            "Customer requested cancellation."
+        )
+
+    def test_confirmed_order_can_be_cancelled(self):
+
+        self.order.order_status = Order.OrderStatus.CONFIRMED
+        self.order.save(update_fields=["order_status"])
+
+        cancel_order(order_id=self.order.id)
+
+        self.order.refresh_from_db()
+        self.variant.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.CANCELLED
+        )
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+    def test_processing_order_can_be_cancelled(self):
+
+        self.order.order_status = Order.OrderStatus.PROCESSING
+        self.order.save(update_fields=["order_status"])
+
+        cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+    def test_shipped_order_cancellation_is_rejected(self):
+
+        self.order.order_status = Order.OrderStatus.SHIPPED
+        self.order.save(update_fields=["order_status"])
+
+        with self.assertRaises(ValidationError):
+            cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+        self.order.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 8)
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.SHIPPED
+        )
+
+        self.assertFalse(self.order.stock_restored)
+
+    def test_delivered_order_cancellation_is_rejected(self):
+
+        self.order.order_status = Order.OrderStatus.DELIVERED
+        self.order.save(update_fields=["order_status"])
+
+        with self.assertRaises(ValidationError):
+            cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 8)
+
+    def test_cancelled_order_cannot_restore_stock_twice(self):
+
+        cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+        with self.assertRaises(ValidationError):
+            cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+    def test_inactive_variant_can_receive_restored_stock(self):
+
+        self.variant.is_active = False
+        self.variant.save(update_fields=["is_active"])
+
+        cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 10)
+
+    def test_missing_variant_prevents_cancellation(self):
+
+        self.variant.delete()
+
+        with self.assertRaises(ValidationError):
+            cancel_order(order_id=self.order.id)
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.PENDING
+        )
+
+        self.assertFalse(self.order.stock_restored)
+
+    def test_duplicate_variant_items_restore_combined_quantity(self):
+
+        original_item = self.order.items.first()
+
+        OrderItem.objects.create(
+            order=self.order,
+            product_variant=self.variant,
+            product_name=original_item.product_name,
+            sku=original_item.sku,
+            size=original_item.size,
+            colour=original_item.colour,
+            unit_price=original_item.unit_price,
+            quantity=3,
+            subtotal=Decimal("2397.00")
+        )
+
+        cancel_order(order_id=self.order.id)
+
+        self.variant.refresh_from_db()
+
+        # Original quantity 2 + additional quantity 3.
+        self.assertEqual(self.variant.stock_quantity, 13)
+
+
+    # ==================================================
+    # 4. ORDER STATUS TRANSITION TESTS
+    # ==================================================
+
+    def test_pending_to_confirmed(self):
+
+        order = update_order_status(
+            order_id=self.order.id,
+            new_status=Order.OrderStatus.CONFIRMED,
+        )
+
+        self.assertEqual(
+            order.order_status,
+            Order.OrderStatus.CONFIRMED,
+        )
+
+    def test_confirmed_to_processing(self):
+
+        self.order.order_status = Order.OrderStatus.CONFIRMED
+        self.order.save(update_fields=["order_status"])
+
+        order = update_order_status(
+            order_id=self.order.id,
+            new_status=Order.OrderStatus.PROCESSING,
+        )
+
+        self.assertEqual(
+            order.order_status,
+            Order.OrderStatus.PROCESSING,
+        )
+
+    def test_processing_to_shipped(self):
+
+        self.order.order_status = Order.OrderStatus.PROCESSING
+        self.order.save(update_fields=["order_status"])
+
+        order = update_order_status(
+            order_id=self.order.id,
+            new_status=Order.OrderStatus.SHIPPED,
+        )
+
+        self.assertEqual(
+            order.order_status,
+            Order.OrderStatus.SHIPPED,
+        )
+
+    def test_shipped_to_delivered(self):
+
+        self.order.order_status = Order.OrderStatus.SHIPPED
+        self.order.save(update_fields=["order_status"])
+
+        order = update_order_status(
+            order_id=self.order.id,
+            new_status=Order.OrderStatus.DELIVERED,
+        )
+
+        self.assertEqual(
+            order.order_status,
+            Order.OrderStatus.DELIVERED,
+        )
+
+    def test_skipping_order_status_is_rejected(self):
+
+        with self.assertRaises(ValidationError):
+            update_order_status(
+                order_id=self.order.id,
+                new_status=Order.OrderStatus.SHIPPED,
+            )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.PENDING,
+        )
+
+    def test_direct_cancellation_through_status_service_is_rejected(self):
+
+        with self.assertRaises(ValidationError):
+            update_order_status(
+                order_id=self.order.id,
+                new_status=Order.OrderStatus.CANCELLED,
+            )
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock_quantity, 8)
+
+    def test_delivered_order_cannot_change_status(self):
+
+        self.order.order_status = Order.OrderStatus.DELIVERED
+        self.order.save(update_fields=["order_status"])
+
+        with self.assertRaises(ValidationError):
+            update_order_status(
+                order_id=self.order.id,
+                new_status=Order.OrderStatus.PROCESSING,
+            )
+
+    def test_cancelled_order_cannot_change_status(self):
+
+        cancel_order(order_id=self.order.id)
+
+        with self.assertRaises(ValidationError):
+            update_order_status(
+                order_id=self.order.id,
+                new_status=Order.OrderStatus.CONFIRMED,
+            )
+
+
+    # ==================================================
+    # 5. COD PAYMENT TESTS
+    # ==================================================
+
+    def test_unpaid_cod_order_can_be_marked_paid(self):
+
+        order = mark_order_as_paid(
+            order_id=self.order.id,
+        )
+
+        self.assertEqual(
+            order.payment_status,
+            Order.PaymentStatus.PAID,
+        )
+
+    def test_paid_order_cannot_be_marked_paid_again(self):
+
+        self.order.payment_status = Order.PaymentStatus.PAID
+        self.order.save(update_fields=["payment_status"])
+
+        with self.assertRaises(ValidationError):
+            mark_order_as_paid(order_id=self.order.id)
+
+    def test_failed_payment_cannot_be_marked_paid(self):
+
+        self.order.payment_status = Order.PaymentStatus.FAILED
+        self.order.save(update_fields=["payment_status"])
+
+        with self.assertRaises(ValidationError):
+            mark_order_as_paid(order_id=self.order.id)
+
+    def test_refunded_payment_cannot_be_marked_paid(self):
+
+        self.order.payment_status = Order.PaymentStatus.REFUNDED
+        self.order.save(update_fields=["payment_status"])
+
+        with self.assertRaises(ValidationError):
+            mark_order_as_paid(order_id=self.order.id)
+
+    def test_non_cod_order_cannot_use_cod_payment_service(self):
+
+        self.order.payment_method = "ONLINE"
+        self.order.save(update_fields=["payment_method"])
+
+        with self.assertRaises(ValidationError):
+            mark_order_as_paid(order_id=self.order.id)
+
+    def test_cancelled_order_cannot_be_marked_paid(self):
+
+        cancel_order(order_id=self.order.id)
+
+        with self.assertRaises(ValidationError):
+            mark_order_as_paid(order_id=self.order.id)
+
+
+    # ==================================================
+    # 6. PAID ORDER CANCELLATION PROTECTION
+    # ==================================================
+
+    def test_paid_order_cancellation_is_rejected(self):
+
+        self.order.payment_status = Order.PaymentStatus.PAID
+        self.order.save(update_fields=["payment_status"])
+
+        with self.assertRaises(ValidationError):
+            cancel_order(order_id=self.order.id)
+
+        self.order.refresh_from_db()
+        self.variant.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.PENDING,
+        )
+
+        self.assertFalse(self.order.stock_restored)
+
+        self.assertEqual(
+            self.variant.stock_quantity,
+            8,
+        )
+
+
+# ==================================================
+# 7. ADMIN ORDER MANAGEMENT API TESTS
+# ==================================================
+
+class AdminOrderAPITests(APITestCase):
+
+    def setUp(self):
+
+        # Customer account
+        self.customer = User.objects.create_user(
+            email="admin-api-customer@example.com",
+            password="TestPassword123!",
+        )
+
+        # Staff account (not superuser)
+        self.staff = User.objects.create_user(
+            email="admin-api-staff@example.com",
+            password="TestPassword123!",
+            is_staff=True,
+            is_superuser=False,
+        )
+
+        # Product setup
+        self.department = Department.objects.create(
+            name="Men",
+            slug="admin-api-men",
+        )
+
+        self.category = Category.objects.create(
+            department=self.department,
+            name="Casual Wear",
+            slug="admin-api-casual-wear",
+        )
+
+        self.product = Product.objects.create(
+            category=self.category,
+            name="Admin API T-Shirt",
+            slug="admin-api-t-shirt",
+            description="Premium cotton T-shirt",
+            base_price="799.00",
+            brand="Muralidhara Fashion",
+        )
+
+        self.size = Size.objects.create(
+            name="Medium",
+            code="M",
+        )
+
+        self.colour = Colour.objects.create(
+            name="Black",
+            hex_code="#000000",
+        )
+
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            size=self.size,
+            colour=self.colour,
+            sku="MDF-ADMIN-API-TSHIRT-BLK-M",
+            price="799.00",
+            stock_quantity=10,
+        )
+
+        # Customer cart
+        self.cart = Cart.objects.create(
+            user=self.customer,
+        )
+
+        CartItem.objects.create(
+            cart=self.cart,
+            product_variant=self.variant,
+            quantity=2,
+        )
+
+        # Checkout data
+        self.checkout_data = {
+            "customer_name": "Admin API Customer",
+            "email": "admin-api-customer@example.com",
+            "phone": "9876543210",
+            "shipping_address": {
+                "address_line_1": "123 Main Street",
+                "address_line_2": "",
+                "city": "Tirupati",
+                "state": "Andhra Pradesh",
+                "postal_code": "517501",
+                "country": "India",
+            },
+            "payment_method": "COD",
+        }
+
+        # Create order through the actual checkout service
+        self.order = create_order_from_cart(
+            user=self.customer,
+            checkout_data=self.checkout_data,
+        )
+
+        self.variant.refresh_from_db()
+
+        # API endpoints
+        self.order_list_url = "/api/orders/"
+        self.order_detail_url = f"/api/orders/{self.order.id}/"
+        self.order_status_url = (
+            f"/api/orders/{self.order.id}/status/"
+        )
+        self.order_payment_url = (
+            f"/api/orders/{self.order.id}/payment/"
+        )
+        self.order_cancel_url = (
+            f"/api/orders/{self.order.id}/cancel/"
+        )
+
+    # ----------------------------------------------
+    # PERMISSION TESTS
+    # ----------------------------------------------
+
+    def test_unauthenticated_user_cannot_access_order_list(self):
+
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(self.order_list_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_customer_cannot_access_order_list(self):
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_list_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_customer_cannot_access_order_details(self):
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_customer_cannot_update_order_status(self):
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.patch(
+            self.order_status_url,
+            {"order_status": "CONFIRMED"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_customer_cannot_update_payment_status(self):
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.patch(
+            self.order_payment_url,
+            {"payment_status": "PAID"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_customer_cannot_cancel_order(self):
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.post(
+            self.order_cancel_url,
+            {"cancellation_reason": "Customer request"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    # ----------------------------------------------
+    # ORDER LIST AND DETAIL TESTS
+    # ----------------------------------------------
+
+    def test_staff_can_list_orders(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.get(self.order_list_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(len(response.data), 1)
+
+    def test_staff_can_view_order_details(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(
+            response.data["id"],
+            self.order.id,
+        )
+
+    def test_staff_cannot_view_nonexistent_order(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.get("/api/orders/999999/")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    # ----------------------------------------------
+    # ORDER STATUS API TESTS
+    # ----------------------------------------------
+
+    def test_staff_can_confirm_pending_order(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            self.order_status_url,
+            {"order_status": "CONFIRMED"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.CONFIRMED,
+        )
+
+    def test_staff_cannot_skip_order_status(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            self.order_status_url,
+            {"order_status": "SHIPPED"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.PENDING,
+        )
+
+    def test_staff_cannot_cancel_through_status_endpoint(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            self.order_status_url,
+            {"order_status": "CANCELLED"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.PENDING,
+        )
+
+    # ----------------------------------------------
+    # COD PAYMENT API TESTS
+    # ----------------------------------------------
+
+    def test_staff_can_mark_cod_order_as_paid(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            self.order_payment_url,
+            {"payment_status": "PAID"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.payment_status,
+            Order.PaymentStatus.PAID,
+        )
+
+    def test_staff_cannot_submit_unpaid_payment_status(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            self.order_payment_url,
+            {"payment_status": "UNPAID"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.payment_status,
+            Order.PaymentStatus.UNPAID,
+        )
+
+    # ----------------------------------------------
+    # ORDER CANCELLATION API TESTS
+    # ----------------------------------------------
+
+    def test_staff_can_cancel_eligible_order(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(
+            self.order_cancel_url,
+            {
+                "cancellation_reason": "Customer requested cancellation.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.order.refresh_from_db()
+        self.variant.refresh_from_db()
+
+        self.assertEqual(
+            self.order.order_status,
+            Order.OrderStatus.CANCELLED,
+        )
+
+        self.assertTrue(self.order.stock_restored)
+
+        self.assertEqual(
+            self.variant.stock_quantity,
+            10,
+        )
+
+    def test_repeated_admin_cancellation_does_not_restore_stock_twice(self):
+
+        self.client.force_authenticate(user=self.staff)
+
+        first_response = self.client.post(
+            self.order_cancel_url,
+            {},
+            format="json",
+        )
+
+        self.assertEqual(
+            first_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        second_response = self.client.post(
+            self.order_cancel_url,
+            {},
+            format="json",
+        )
+
+        self.assertEqual(
+            second_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(
+            self.variant.stock_quantity,
+            10,
+        )

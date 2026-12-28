@@ -66,7 +66,6 @@ def delete_refresh_cookie(response):
 @permission_classes([AllowAny])
 @ensure_csrf_cookie
 def csrf_view(request):
-
     return Response({
         'csrfToken': get_token(request)
     })
@@ -130,6 +129,7 @@ def login_view(request):
             'email': user.email,
             'first_name': user.first_name,
             'last_name': user.last_name,
+            'is_staff': user.is_staff,
         }
     })
 
@@ -213,6 +213,7 @@ def logout_view(request):
     return response
 
 
+# Current Authenticated User
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def me_view(request):
@@ -224,4 +225,5 @@ def me_view(request):
         'email': user.email,
         'first_name': user.first_name,
         'last_name': user.last_name,
+        'is_staff': user.is_staff,
     })
