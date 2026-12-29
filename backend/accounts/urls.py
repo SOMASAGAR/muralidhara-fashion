@@ -10,4 +10,11 @@ urlpatterns = [
     path('refresh/', views.refresh_view, name='refresh'),
     path('logout/', views.logout_view, name='logout'),
     path('me/', views.me_view, name='me'),
+
+    path('profile/', views.profile_view, name='profile'),
+    path(
+        'change-password/',
+        views.change_password_view,
+        name='change-password'
+    ),
 ]

@@ -67,3 +67,19 @@ export const cancelAdminOrder = async (
 
   return response.data
 }
+
+// Fetch the authenticated customer's order history.
+export const getCustomerOrders = async () => {
+  const response = await apiClient.get('/orders/my-orders/')
+
+  return response.data
+}
+
+// Fetch a specific order belonging to the authenticated customer.
+export const getCustomerOrderDetail = async (orderId) => {
+  const response = await apiClient.get(
+    `/orders/my-orders/${orderId}/`
+  )
+
+  return response.data
+}

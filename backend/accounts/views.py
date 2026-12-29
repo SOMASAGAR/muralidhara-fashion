@@ -12,8 +12,14 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import LoginSerializer, RegisterSerializer
+from .models import CustomerProfile
 
+from .serializers import (
+    LoginSerializer,
+    RegisterSerializer,
+    CustomerProfileSerializer,
+    ChangePasswordSerializer,
+)
 
 def enforce_csrf(request):
     """
@@ -226,4 +232,51 @@ def me_view(request):
         'first_name': user.first_name,
         'last_name': user.last_name,
         'is_staff': user.is_staff,
+    })
+
+# Customer Profile API
+@api_view(['GET', 'PUT', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def profile_view(request):
+
+    profile, created = CustomerProfile.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == 'GET':
+
+        serializer = CustomerProfileSerializer(profile)
+
+        return Response(serializer.data)
+
+    serializer = CustomerProfileSerializer(
+        profile,
+        data=request.data,
+        partial=request.method == 'PATCH'
+    )
+
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+
+    return Response({
+        'detail': 'Profile updated successfully.',
+        'profile': serializer.data
+    })
+
+
+# Customer Password Change API
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def change_password_view(request):
+
+    serializer = ChangePasswordSerializer(
+        data=request.data,
+        context={'request': request}
+    )
+
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+
+    return Response({
+        'detail': 'Password changed successfully.'
     })

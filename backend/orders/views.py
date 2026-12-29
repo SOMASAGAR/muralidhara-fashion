@@ -6,14 +6,17 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Order
+
 from .serializers import (
     CheckoutSerializer,
     OrderListSerializer,
     OrderDetailSerializer,
+    CustomerOrderDetailSerializer,
     OrderStatusUpdateSerializer,
     OrderPaymentUpdateSerializer,
     OrderCancellationSerializer,
 )
+
 from .services import (
     create_order_from_cart,
     update_order_status,
@@ -21,6 +24,10 @@ from .services import (
     cancel_order,
 )
 
+
+# ============================================================
+# 1. CUSTOMER CHECKOUT
+# ============================================================
 
 class CheckoutAPIView(APIView):
     """
@@ -56,6 +63,71 @@ class CheckoutAPIView(APIView):
         )
 
 
+# ============================================================
+# 2. CUSTOMER ORDER HISTORY
+# ============================================================
+
+class CustomerOrderListAPIView(APIView):
+    """
+    Allows customers to view only their own order history.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        orders = (
+            Order.objects
+            .filter(user=request.user)
+            .select_related("user")
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+
+        serializer = OrderListSerializer(
+            orders,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+# ============================================================
+# 3. CUSTOMER ORDER DETAIL
+# ============================================================
+
+class CustomerOrderDetailAPIView(APIView):
+    """
+    Allows customers to view an individual order
+    only when it belongs to their account.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+
+        order = get_object_or_404(
+            Order.objects
+            .filter(user=request.user)
+            .prefetch_related("items"),
+            pk=pk,
+        )
+
+        serializer = CustomerOrderDetailSerializer(order)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+# ============================================================
+# 4. ADMIN ORDER LIST
+# ============================================================
+
 class AdminOrderListAPIView(APIView):
     """
     Allows staff members to view all customer orders.
@@ -64,6 +136,7 @@ class AdminOrderListAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
+
         orders = (
             Order.objects
             .select_related("user")
@@ -73,8 +146,15 @@ class AdminOrderListAPIView(APIView):
 
         serializer = OrderListSerializer(orders, many=True)
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
 
+
+# ============================================================
+# 5. ADMIN ORDER DETAIL
+# ============================================================
 
 class AdminOrderDetailAPIView(APIView):
     """
@@ -84,6 +164,7 @@ class AdminOrderDetailAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request, pk):
+
         order = get_object_or_404(
             Order.objects
             .select_related("user")
@@ -93,8 +174,15 @@ class AdminOrderDetailAPIView(APIView):
 
         serializer = OrderDetailSerializer(order)
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
 
+
+# ============================================================
+# 6. ADMIN ORDER STATUS UPDATE
+# ============================================================
 
 class AdminOrderStatusUpdateAPIView(APIView):
     """
@@ -104,6 +192,7 @@ class AdminOrderStatusUpdateAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def patch(self, request, pk):
+
         serializer = OrderStatusUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -121,6 +210,10 @@ class AdminOrderStatusUpdateAPIView(APIView):
         )
 
 
+# ============================================================
+# 7. ADMIN ORDER PAYMENT UPDATE
+# ============================================================
+
 class AdminOrderPaymentUpdateAPIView(APIView):
     """
     Allows staff members to mark eligible COD orders as paid.
@@ -129,6 +222,7 @@ class AdminOrderPaymentUpdateAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def patch(self, request, pk):
+
         serializer = OrderPaymentUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -143,6 +237,10 @@ class AdminOrderPaymentUpdateAPIView(APIView):
         )
 
 
+# ============================================================
+# 8. ADMIN ORDER CANCELLATION
+# ============================================================
+
 class AdminOrderCancelAPIView(APIView):
     """
     Allows staff members to cancel eligible orders.
@@ -153,6 +251,7 @@ class AdminOrderCancelAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request, pk):
+
         serializer = OrderCancellationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

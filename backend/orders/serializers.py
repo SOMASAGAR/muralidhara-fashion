@@ -172,7 +172,7 @@ class OrderListSerializer(serializers.ModelSerializer):
 
 
 # ============================================================
-# 5. ORDER DETAIL SERIALIZER
+# 5. ADMIN ORDER DETAIL SERIALIZER
 # ============================================================
 
 class OrderDetailSerializer(serializers.ModelSerializer):
@@ -214,7 +214,46 @@ class OrderDetailSerializer(serializers.ModelSerializer):
 
 
 # ============================================================
-# 6. ORDER STATUS UPDATE SERIALIZER
+# 6. CUSTOMER ORDER DETAIL SERIALIZER
+# ============================================================
+
+class CustomerOrderDetailSerializer(serializers.ModelSerializer):
+
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+
+        fields = [
+            "id",
+            "order_number",
+            "customer_name",
+            "email",
+            "phone",
+            "address_line_1",
+            "address_line_2",
+            "city",
+            "state",
+            "postal_code",
+            "country",
+            "subtotal",
+            "shipping_fee",
+            "gst_amount",
+            "other_tax_amount",
+            "total_amount",
+            "payment_method",
+            "payment_status",
+            "order_status",
+            "items",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = fields
+
+
+# ============================================================
+# 7. ORDER STATUS UPDATE SERIALIZER
 # ============================================================
 
 class OrderStatusUpdateSerializer(serializers.Serializer):
@@ -234,7 +273,7 @@ class OrderStatusUpdateSerializer(serializers.Serializer):
 
 
 # ============================================================
-# 7. COD PAYMENT UPDATE SERIALIZER
+# 8. COD PAYMENT UPDATE SERIALIZER
 # ============================================================
 
 class OrderPaymentUpdateSerializer(serializers.Serializer):
@@ -247,7 +286,7 @@ class OrderPaymentUpdateSerializer(serializers.Serializer):
 
 
 # ============================================================
-# 8. ORDER CANCELLATION SERIALIZER
+# 9. ORDER CANCELLATION SERIALIZER
 # ============================================================
 
 class OrderCancellationSerializer(serializers.Serializer):

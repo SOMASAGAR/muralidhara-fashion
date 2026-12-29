@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User
+
+from .models import User, CustomerProfile
 
 
 @admin.register(User)
@@ -57,3 +58,37 @@ class UserAdmin(BaseUserAdmin):
     )
 
     filter_horizontal = ('groups', 'user_permissions')
+
+
+@admin.register(CustomerProfile)
+class CustomerProfileAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'user',
+        'phone_number',
+        'city',
+        'state',
+        'country',
+        'updated_at',
+    )
+
+    search_fields = (
+        'user__email',
+        'user__first_name',
+        'user__last_name',
+        'phone_number',
+        'city',
+        'postal_code',
+    )
+
+    list_filter = (
+        'country',
+        'state',
+    )
+
+    readonly_fields = (
+        'created_at',
+        'updated_at',
+    )
+
+    ordering = ('-updated_at',)

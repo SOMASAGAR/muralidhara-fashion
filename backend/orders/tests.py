@@ -1252,3 +1252,238 @@ class AdminOrderAPITests(APITestCase):
             self.variant.stock_quantity,
             10,
         )
+
+# ==================================================
+# 8. CUSTOMER ORDER HISTORY API TESTS
+# ==================================================
+
+class CustomerOrderHistoryAPITests(APITestCase):
+
+    def setUp(self):
+        # Create two separate customers
+        self.customer = User.objects.create_user(
+            email="history-customer@example.com",
+            password="TestPassword123!"
+        )
+
+        self.other_customer = User.objects.create_user(
+            email="other-customer@example.com",
+            password="TestPassword123!"
+        )
+
+        # Create catalogue data
+        self.department = Department.objects.create(
+            name="Men",
+            slug="history-men"
+        )
+
+        self.category = Category.objects.create(
+            department=self.department,
+            name="Casual Wear",
+            slug="history-casual-wear"
+        )
+
+        self.product = Product.objects.create(
+            category=self.category,
+            name="History Test T-Shirt",
+            slug="history-test-t-shirt",
+            description="Customer order history test product",
+            base_price="799.00",
+            brand="Muralidhara Fashion"
+        )
+
+        self.size = Size.objects.create(
+            name="Medium",
+            code="M"
+        )
+
+        self.colour = Colour.objects.create(
+            name="Black",
+            hex_code="#000000"
+        )
+
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            size=self.size,
+            colour=self.colour,
+            sku="MDF-HISTORY-TSHIRT-BLK-M",
+            price="799.00",
+            stock_quantity=20
+        )
+
+        self.checkout_data = {
+            "customer_name": "History Test Customer",
+            "email": "history-customer@example.com",
+            "phone": "9876543210",
+            "shipping_address": {
+                "address_line_1": "123 Main Street",
+                "address_line_2": "",
+                "city": "Tirupati",
+                "state": "Andhra Pradesh",
+                "postal_code": "517501",
+                "country": "India"
+            },
+            "payment_method": "COD"
+        }
+
+        # Create an order for the first customer
+        self.customer_cart = Cart.objects.create(
+            user=self.customer
+        )
+
+        CartItem.objects.create(
+            cart=self.customer_cart,
+            product_variant=self.variant,
+            quantity=1
+        )
+
+        self.customer_order = create_order_from_cart(
+            user=self.customer,
+            checkout_data=self.checkout_data
+        )
+
+        # Create an order for the second customer
+        self.other_cart = Cart.objects.create(
+            user=self.other_customer
+        )
+
+        CartItem.objects.create(
+            cart=self.other_cart,
+            product_variant=self.variant,
+            quantity=1
+        )
+
+        other_checkout_data = self.checkout_data.copy()
+        other_checkout_data["email"] = "other-customer@example.com"
+
+        self.other_order = create_order_from_cart(
+            user=self.other_customer,
+            checkout_data=other_checkout_data
+        )
+
+        self.order_list_url = "/api/orders/my-orders/"
+
+        self.order_detail_url = (
+            f"/api/orders/my-orders/{self.customer_order.id}/"
+        )
+
+    def test_customer_can_view_own_order_history(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_list_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        self.assertEqual(len(response.data), 1)
+
+        self.assertEqual(
+            response.data[0]["id"],
+            self.customer_order.id
+        )
+
+    def test_customer_cannot_see_other_customers_orders(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_list_url)
+
+        returned_order_ids = [
+            order["id"] for order in response.data
+        ]
+
+        self.assertIn(
+            self.customer_order.id,
+            returned_order_ids
+        )
+
+        self.assertNotIn(
+            self.other_order.id,
+            returned_order_ids
+        )
+
+    def test_customer_can_view_own_order_details(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        self.assertEqual(
+            response.data["id"],
+            self.customer_order.id
+        )
+
+        self.assertEqual(
+            response.data["order_number"],
+            self.customer_order.order_number
+        )
+
+    def test_customer_cannot_view_another_customers_order(self):
+        self.client.force_authenticate(user=self.customer)
+
+        other_order_url = (
+            f"/api/orders/my-orders/{self.other_order.id}/"
+        )
+
+        response = self.client.get(other_order_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+    def test_unauthenticated_user_cannot_view_order_history(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(self.order_list_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_unauthenticated_user_cannot_view_order_details(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_customer_response_does_not_expose_internal_admin_fields(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        self.assertNotIn("stock_restored", response.data)
+        self.assertNotIn("cancelled_at", response.data)
+        self.assertNotIn("cancellation_reason", response.data)
+
+    def test_customer_order_contains_purchase_items(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.get(self.order_detail_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        self.assertEqual(len(response.data["items"]), 1)
+
+        self.assertEqual(
+            response.data["items"][0]["product_name"],
+            "History Test T-Shirt"
+        )

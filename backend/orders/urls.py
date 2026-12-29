@@ -2,6 +2,8 @@ from django.urls import path
 
 from .views import (
     CheckoutAPIView,
+    CustomerOrderListAPIView,
+    CustomerOrderDetailAPIView,
     AdminOrderListAPIView,
     AdminOrderDetailAPIView,
     AdminOrderStatusUpdateAPIView,
@@ -18,6 +20,18 @@ urlpatterns = [
         "checkout/",
         CheckoutAPIView.as_view(),
         name="checkout",
+    ),
+
+    # Customer order history
+    path(
+        "my-orders/",
+        CustomerOrderListAPIView.as_view(),
+        name="customer-order-list",
+    ),
+    path(
+        "my-orders/<int:pk>/",
+        CustomerOrderDetailAPIView.as_view(),
+        name="customer-order-detail",
     ),
 
     # Admin order management

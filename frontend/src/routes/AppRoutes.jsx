@@ -14,7 +14,9 @@ import CategoryProducts from '../pages/shop/CategoryProducts'
 import ProductDetail from '../pages/product/ProductDetail'
 import Cart from '../pages/cart/cart'
 import Wishlist from '../pages/wishlist/Wishlist'
-
+import Account from '../pages/account/Account'
+import Orders from '../pages/orders/Orders'
+import OrderDetail from '../pages/orders/OrderDetail'
 import Checkout from '../pages/orders/Checkout'
 import OrderSuccess from '../pages/orders/OrderSuccess'
 
@@ -147,7 +149,7 @@ const AppRoutes = () => {
           path="/account"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="My Account" />
+              <Account />
             </ProtectedRoute>
           }
         />
@@ -156,7 +158,17 @@ const AppRoutes = () => {
           path="/orders"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="My Orders" />
+              <Orders />
+            </ProtectedRoute>
+         }
+       />
+
+               {/* Protected Customer Order Details */}
+        <Route
+          path="/orders/:id"
+          element={
+            <ProtectedRoute>
+              <OrderDetail />
             </ProtectedRoute>
           }
         />
