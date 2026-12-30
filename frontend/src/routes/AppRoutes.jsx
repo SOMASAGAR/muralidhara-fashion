@@ -7,6 +7,7 @@ import AdminLayout from '../layouts/AdminLayout'
 import ProtectedRoute from './ProtectedRoute'
 import AdminRoute from './AdminRoute'
 
+import Home from '../pages/home/Home'
 import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
 import Shop from '../pages/shop/Shop'
@@ -64,10 +65,7 @@ const AppRoutes = () => {
         <Route
           path="/"
           element={
-            <PlaceholderPage
-              title="Muralidhara Fashion"
-              description="Wake Up Your Confidence."
-            />
+            <Home />
           }
         />
 

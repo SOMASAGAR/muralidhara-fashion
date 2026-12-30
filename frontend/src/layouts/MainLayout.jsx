@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Link,
   NavLink,
   Outlet,
+  useLocation,
   useNavigate,
 } from 'react-router-dom'
 
@@ -11,20 +12,46 @@ import { useCart } from '../context/useCart'
 import { useWishlist } from '../context/useWishlist'
 
 const MainLayout = () => {
-  const { user, isAuthenticated, logout } = useAuth()
-const { totalItems } = useCart()
-const { items: wishlistItems } = useWishlist()
-
-const wishlistCount = isAuthenticated
-  ? wishlistItems.length
-  : 0
-
+  const location = useLocation()
   const navigate = useNavigate()
+
+  const isHomePage = location.pathname === '/'
+
+  const { user, isAuthenticated, logout } = useAuth()
+  const { totalItems } = useCart()
+  const { items: wishlistItems } = useWishlist()
+
+  const wishlistCount = isAuthenticated
+    ? wishlistItems.length
+    : 0
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [logoutError, setLogoutError] = useState('')
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  // Homepage header scroll behaviour
+  useEffect(() => {
+    if (!isHomePage) {
+      setIsScrolled(false)
+      return
+    }
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50)
+    }
+
+    handleScroll()
+
+    window.addEventListener('scroll', handleScroll, {
+      passive: true,
+    })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [isHomePage])
 
   const closeMenu = () => {
     setMenuOpen(false)
@@ -66,20 +93,30 @@ const wishlistCount = isAuthenticated
   return (
     <div className="mf-site-wrapper">
 
-      {/* Announcement Bar */}
-      <div className="mf-announcement-bar">
-        <div className="container text-center">
-          <p className="mb-0">
-            <span>✦</span>
-            {' '}Welcome to Muralidhara Fashion —
-            {' '}Wake Up Your Confidence.
-            {' '}<span>✦</span>
-          </p>
+      {/* Announcement Bar - Hidden on Homepage */}
+      {!isHomePage && (
+        <div className="mf-announcement-bar">
+          <div className="container text-center">
+            <p className="mb-0">
+              <span>✦</span>
+              {' '}Welcome to Muralidhara Fashion —
+              {' '}Wake Up Your Confidence.
+              {' '}<span>✦</span>
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Brand Header */}
-      <header className="mf-header">
+      <header
+        className={`mf-header ${
+          isHomePage ? 'mf-header-home' : ''
+        } ${
+          isHomePage && isScrolled
+            ? 'mf-header-scrolled'
+            : ''
+        }`}
+      >
         <div className="container">
           <div className="mf-header-inner">
 
@@ -123,7 +160,9 @@ const wishlistCount = isAuthenticated
                 className="mf-icon-button"
                 aria-label="Search products"
                 aria-expanded={searchOpen}
-                onClick={() => setSearchOpen((previous) => !previous)}
+                onClick={() =>
+                  setSearchOpen((previous) => !previous)
+                }
               >
                 <i className="bi bi-search" />
               </button>
@@ -155,7 +194,6 @@ const wishlistCount = isAuthenticated
               </Link>
 
             </div>
-
           </div>
 
           {/* Search Interface */}
@@ -197,7 +235,6 @@ const wishlistCount = isAuthenticated
               </form>
             </div>
           )}
-
         </div>
       </header>
 
@@ -206,6 +243,12 @@ const wishlistCount = isAuthenticated
         id="mf-main-navigation"
         className={`mf-navigation ${
           menuOpen ? 'mf-menu-open' : ''
+        } ${
+          isHomePage ? 'mf-navigation-home' : ''
+        } ${
+          isHomePage && isScrolled
+            ? 'mf-navigation-scrolled'
+            : ''
         }`}
         aria-label="Main navigation"
       >

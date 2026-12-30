@@ -13,6 +13,7 @@ const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const searchQuery = (searchParams.get('search') || '').trim()
+  const requestedDepartment = searchParams.get('department')
   const isSearching = searchQuery.length > 0
 
   const [departments, setDepartments] = useState([])
@@ -43,11 +44,17 @@ const Shop = () => {
         setDepartments(data)
 
         if (data.length > 0) {
-          setCategoryLoading(true)
-          setSelectedDepartment(data[0].slug)
-        } else {
-          setSelectedDepartment(null)
-        }
+        const matchingDepartment = data.find(
+         (department) => department.slug === requestedDepartment
+       )
+
+        setCategoryLoading(true)
+        setSelectedDepartment(
+          matchingDepartment ? matchingDepartment.slug : data[0].slug
+        )
+    } else {
+       setSelectedDepartment(null)
+    }
       } catch (err) {
         if (cancelled) return
 
@@ -67,7 +74,8 @@ const Shop = () => {
     return () => {
       cancelled = true
     }
-  }, [isSearching])
+  }, [isSearching, requestedDepartment])
+
 
   // Fetch categories
   useEffect(() => {
