@@ -537,255 +537,6 @@
   cursor: pointer;
 }
 
-/* HOMEPAGE TRANSPARENT HEADER */
-
-.mf-home-header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  background: transparent;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.mf-home-header .mf-header {
-  background: transparent;
-  border-bottom: 1px solid rgba(244, 238, 223, 0.2);
-}
-
-.mf-home-header .mf-navigation {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.mf-home-header .mf-brand-logo,
-.mf-home-header .mf-icon-button,
-.mf-home-header .mf-nav-link,
-.mf-home-header .mf-account-link {
-  color: var(--color-ivory);
-}
-
-.mf-home-header .mf-brand-subtitle {
-  color: var(--color-gold);
-}
-
-.mf-home-header .mf-nav-link:hover,
-.mf-home-header .mf-nav-link.active,
-.mf-home-header .mf-icon-button:hover,
-.mf-home-header .mf-account-link:hover {
-  color: var(--color-gold);
-}
-
-.mf-home-header .mf-nav-link::after {
-  background: var(--color-gold);
-}
-
-.mf-home-header .mf-icon-button:hover {
-  background: rgba(244, 238, 223, 0.12);
-}
-
-.mf-home-header .mf-mobile-toggle {
-  color: var(--color-ivory);
-  border-color: rgba(244, 238, 223, 0.4);
-}
-
-.mf-home-header .mf-mobile-toggle:hover {
-  color: var(--color-gold);
-  border-color: var(--color-gold);
-}
-
-/* SCROLLED HOMEPAGE HEADER */
-
-.mf-home-header.mf-home-header-scrolled {
-  position: fixed;
-  top: 0;
-  left: 0;
-  background: var(--color-primary);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
-}
-
-.mf-home-header.mf-home-header-scrolled .mf-header {
-  background: var(--color-primary);
-  border-bottom-color: rgba(244, 238, 223, 0.12);
-}
-
-.mf-home-header.mf-home-header-scrolled .mf-navigation {
-  background: var(--color-primary);
-}
-
-/* RESPONSIVE HEADER */
-
-@media (max-width: 1200px) {
-  .mf-header-inner {
-    gap: 16px;
-  }
-
-  .mf-brand-name {
-    font-size: 18px;
-  }
-
-  .mf-nav-links {
-    gap: 12px;
-  }
-
-  .mf-nav-link {
-    font-size: 11px;
-  }
-
-  .mf-account-link {
-    max-width: 75px;
-  }
-}
-
-@media (max-width: 991.98px) {
-  .mf-header-inner {
-    min-height: 70px;
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .mf-mobile-toggle {
-    display: inline-flex;
-    flex-shrink: 0;
-  }
-
-  .mf-brand-name {
-    font-size: 18px;
-  }
-
-  .mf-header-actions {
-    gap: 4px;
-  }
-
-  .mf-desktop-account {
-    display: none;
-  }
-
-  .mf-navigation {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    padding: 12px 0 18px;
-    background: var(--color-primary);
-    border-bottom: 1px solid rgba(244, 238, 223, 0.15);
-    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
-  }
-
-  .mf-navigation.mf-menu-open {
-    display: block;
-  }
-
-  .mf-nav-links {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .mf-nav-link {
-    min-height: 43px;
-    padding: 10px 5px;
-    color: var(--color-ivory);
-    border-bottom: 1px solid rgba(244, 238, 223, 0.1);
-  }
-
-  .mf-nav-link::after {
-    display: none;
-  }
-
-  .mf-nav-link:hover,
-  .mf-nav-link.active {
-    padding-left: 12px;
-    color: var(--color-gold);
-    background: rgba(244, 238, 223, 0.05);
-  }
-
-  .mf-mobile-account {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    padding: 16px 5px 0;
-    border-top: 1px solid rgba(244, 238, 223, 0.12);
-    margin-top: 10px;
-  }
-
-  .mf-mobile-account a,
-  .mf-mobile-account button {
-    color: var(--color-ivory);
-    font-size: 13px;
-    text-decoration: none;
-  }
-
-  .mf-mobile-account button {
-    padding: 0;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-  }
-
-  .mf-home-header .mf-navigation {
-    background: var(--color-primary);
-  }
-}
-
-@media (max-width: 575.98px) {
-  .mf-header-inner {
-    min-height: 64px;
-    gap: 6px;
-  }
-
-  .mf-header-left {
-    gap: 7px;
-  }
-
-  .mf-mobile-toggle {
-    width: 33px;
-    height: 33px;
-    font-size: 19px;
-  }
-
-  .mf-brand-name {
-    font-size: 14px;
-    letter-spacing: 1px;
-  }
-
-  .mf-brand-subtitle {
-    font-size: 8px;
-    letter-spacing: 3px;
-  }
-
-  .mf-header-actions {
-    gap: 1px;
-  }
-
-  .mf-icon-button {
-    width: 31px;
-    height: 34px;
-    font-size: 16px;
-  }
-
-  .mf-cart-count {
-    top: -1px;
-    right: -2px;
-    min-width: 15px;
-    height: 15px;
-    font-size: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mf-header,
-  .mf-nav-link,
-  .mf-icon-button {
-    transition: none;
-  }
-}
-
 /* =========================================
    HOME — COLLECTION SECTION
 ========================================= */
@@ -1443,6 +1194,103 @@
 .home-cta-secondary:focus-visible {
   outline: 3px solid #258D88;
   outline-offset: 4px;
+}
+
+/* ==================================================
+   HOMEPAGE DESKTOP — SINGLE ROW TRANSPARENT HEADER
+   ================================================== */
+
+@media (min-width: 992px) {
+
+  /* Brand header */
+  .mf-header.mf-header-home {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    z-index: 1000;
+    background: transparent;
+    border-bottom: 1px solid rgba(244, 238, 223, 0.2);
+    box-shadow: none;
+  }
+
+  .mf-header.mf-header-home .mf-header-inner {
+    min-height: 90px;
+    background: transparent;
+  }
+
+  /* Navigation shares the same horizontal row */
+  .mf-navigation.mf-navigation-home {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .mf-navigation.mf-navigation-home > .container {
+    height: 100%;
+  }
+
+  .mf-navigation.mf-navigation-home .mf-navigation-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Ivory navigation text */
+  .mf-navigation.mf-navigation-home .mf-nav-link,
+  .mf-navigation.mf-navigation-home .mf-account-link {
+    color: var(--color-ivory);
+  }
+
+  /* Gold active and hover states */
+  .mf-navigation.mf-navigation-home .mf-nav-link:hover,
+  .mf-navigation.mf-navigation-home .mf-nav-link.active,
+  .mf-navigation.mf-navigation-home .mf-account-link:hover {
+    color: var(--color-gold);
+  }
+
+  .mf-navigation.mf-navigation-home .mf-nav-link::after {
+    background: var(--color-gold);
+  }
+
+  /* Logo and shopping icons */
+  .mf-header.mf-header-home .mf-brand-logo,
+  .mf-header.mf-header-home .mf-icon-button {
+    color: var(--color-ivory);
+  }
+
+  .mf-header.mf-header-home .mf-brand-subtitle {
+    color: var(--color-gold);
+  }
+
+  .mf-header.mf-header-home .mf-icon-button:hover {
+    color: var(--color-gold);
+    background: rgba(244, 238, 223, 0.12);
+  }
+
+  /* Scrolled state */
+  .mf-header.mf-header-home.mf-header-scrolled {
+    position: fixed;
+    background: var(--color-primary);
+    border-bottom-color: rgba(244, 238, 223, 0.12);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  .mf-navigation.mf-navigation-home.mf-navigation-scrolled {
+    position: fixed;
+    background: var(--color-primary);
+  }
 }
 
 /* ==================================================
@@ -2891,4 +2739,157 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ==================================================
+   MDF — MOBILE HEADER & NAVIGATION FIX
+================================================== */
+
+@media (max-width: 991.98px) {
+
+  /* Mobile header layout */
+  .mf-header .mf-header-inner {
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Show hamburger */
+  .mf-mobile-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid rgba(16, 28, 48, 0.2);
+    border-radius: 4px;
+    font-size: 22px;
+  }
+
+  /* Keep logo properly positioned */
+  .mf-brand-logo {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .mf-brand-name {
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+
+  /* Shopping icons */
+  .mf-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Hide desktop navigation by default */
+  .mf-navigation {
+    display: none;
+    width: 100%;
+    background: var(--color-primary);
+    border-bottom: 1px solid rgba(244, 238, 223, 0.15);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Show navigation when hamburger is clicked */
+  .mf-navigation.mf-menu-open {
+    display: block;
+  }
+
+  /* Vertical mobile navigation */
+  .mf-navigation-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .mf-nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+  }
+
+  .mf-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 43px;
+    padding: 10px 5px;
+    color: var(--color-ivory);
+    font-size: 13px;
+    border-bottom: 1px solid rgba(244, 238, 223, 0.08);
+  }
+
+  .mf-nav-link::after {
+    display: none;
+  }
+
+  .mf-nav-link:hover,
+  .mf-nav-link.active {
+    color: var(--color-gold);
+  }
+
+  /* Account and logout controls */
+  .mf-account-navigation {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 5px 5px;
+  }
+
+  .mf-account-link {
+    max-width: 100%;
+    color: var(--color-ivory);
+    font-size: 13px;
+  }
+
+  .mf-login-button,
+  .mf-logout-button {
+    width: fit-content;
+  }
+
+}
+
+/* ==================================================
+   MDF — SMALL MOBILE HEADER
+================================================== */
+
+@media (max-width: 575.98px) {
+
+  .mf-header .mf-header-inner {
+    min-height: 64px;
+  }
+
+  .mf-brand-name {
+    font-size: 15px;
+    letter-spacing: 0.8px;
+  }
+
+  .mf-brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 4px;
+  }
+
+  .mf-header-actions {
+    gap: 2px;
+  }
+
+  .mf-icon-button {
+    width: 32px;
+    height: 34px;
+    font-size: 17px;
+  }
+
 }
