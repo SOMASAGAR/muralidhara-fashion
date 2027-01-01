@@ -108,9 +108,40 @@ class Size(models.Model):
     def __str__(self):
         return self.name
 
+# ==========================================
+# 5. COLLECTION MODEL
+# ==========================================
+
+class Collection(models.Model):
+    name = models.CharField(max_length=150)
+    slug = models.SlugField(unique=True)
+    description = models.TextField(blank=True)
+
+    cover_image = models.ImageField(
+        upload_to="collections/",
+        blank=True,
+        null=True
+    )
+
+    products = models.ManyToManyField(
+        Product,
+        related_name="collections",
+        blank=True
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
 
 # ==========================================
-# 5. COLOUR MODEL
+# 6. COLOUR MODEL
 # ==========================================
 
 class Colour(models.Model):
@@ -136,7 +167,7 @@ class Colour(models.Model):
 
 
 # ==========================================
-# 6. PRODUCT VARIANT MODEL
+# 7. PRODUCT VARIANT MODEL
 # ==========================================
 
 class ProductVariant(models.Model):
@@ -187,7 +218,7 @@ class ProductVariant(models.Model):
 
 
 # ==========================================
-# 7. PRODUCT IMAGE MODEL
+# 8. PRODUCT IMAGE MODEL
 # ==========================================
 
 class ProductImage(models.Model):

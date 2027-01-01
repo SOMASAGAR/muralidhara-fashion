@@ -29,3 +29,18 @@ export const getProductDetail = async (slug) => {
   const response = await apiClient.get(`/catalog/products/${slug}/`)
   return response.data
 }
+
+// Get all active collections
+export const getCollections = async () => {
+  const response = await apiClient.get('/catalog/collections/')
+  return response.data
+}
+
+// Get individual collection details using its slug
+export const getCollectionDetail = async (slug) => {
+  const response = await apiClient.get(
+    `/catalog/collections/${slug}/`
+  )
+
+  return response.data
+}

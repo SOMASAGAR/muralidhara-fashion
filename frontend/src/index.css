@@ -1,26 +1,30 @@
 /* =========================================
    MURALIDHARA FASHION
    Global Design System
+   Brand Palette V2
 ========================================= */
 
 /* 1. Brand Design Tokens */
 
 :root {
-  /* Brand Colors */
-  --color-primary: #101C30;
-  --color-gold: #E8B83F;
-  --color-teal: #258D88;
-  --color-rose: #D987A5;
-  --color-ivory: #F4EEDF;
-  --color-green: #39845B;
+  /* Primary Brand Colours */
+  --color-primary: #005F6B;
+  --color-primary-dark: #004B55;
+  --color-gold: #D99B26;
+  --color-teal: #005F6B;
+  --color-ivory: #FAF6F0;
 
-  /* Supporting Colors */
+  /* Supporting Colours */
+  --color-rose: #D987A5;
+  --color-green: #39845B;
+  --color-text: #2C2623;
+  --color-text-muted: #77716C;
+  --color-border: #E8E0D6;
+
+  /* Neutral Colours */
   --color-white: #FFFFFF;
-  --color-black: #111111;
-  --color-text: #292929;
-  --color-text-muted: #777777;
-  --color-border: #E5E0D5;
-  --color-background: #FFFFFF;
+  --color-black: #171717;
+  --color-background: #FAF6F0;
 
   /* Typography */
   --font-primary: 'Segoe UI', Arial, sans-serif;
@@ -34,8 +38,8 @@
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
 
-  --shadow-sm: 0 2px 8px rgba(16, 28, 48, 0.08);
-  --shadow-md: 0 6px 20px rgba(16, 28, 48, 0.12);
+  --shadow-sm: 0 2px 8px rgba(0, 75, 85, 0.08);
+  --shadow-md: 0 6px 20px rgba(0, 75, 85, 0.12);
 
   /* Global Defaults */
   font-family: var(--font-primary);
@@ -140,6 +144,7 @@ img {
   }
 }
 
+
 /* 8. Keyboard Accessibility */
 
 button:focus-visible,
@@ -150,6 +155,7 @@ select:focus-visible {
   outline: 2px solid var(--color-teal);
   outline-offset: 3px;
 }
+
 
 /* 9. Reduced Motion */
 

@@ -1,0 +1,289 @@
+/* ==================================================
+   CONTACT PAGE
+   MURALIDHARA FASHION
+   ================================================== */
+
+.contact-page {
+  color: var(--color-text);
+  background: var(--color-white);
+}
+
+/* 1. HERO SECTION */
+
+.contact-hero {
+  padding: 85px 20px;
+  text-align: center;
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.contact-eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--color-teal);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.contact-hero .contact-eyebrow {
+  color: var(--color-gold);
+}
+
+.contact-hero h1 {
+  margin: 0;
+  color: var(--color-white);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.contact-hero-divider {
+  width: 65px;
+  height: 2px;
+  margin: 25px auto;
+  background: var(--color-gold);
+}
+
+.contact-hero p {
+  max-width: 550px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* 2. CONTACT SECTION */
+
+.contact-section {
+  padding: 85px 0;
+}
+
+.contact-info {
+  padding: 15px 10px 15px 0;
+}
+
+.contact-info h2 {
+  margin-bottom: 20px;
+  color: var(--color-primary);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.contact-description {
+  margin-bottom: 35px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* 3. CONTACT INFORMATION CARDS */
+
+.contact-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 25px;
+  padding: 20px;
+  background: var(--color-ivory);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.contact-info-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-info-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--color-primary);
+  background: var(--color-gold);
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+.contact-info-card h3 {
+  margin-bottom: 7px;
+  color: var(--color-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.contact-info-card p {
+  margin-bottom: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 4. CONTACT FORM CARD */
+
+.contact-form-card {
+  height: 100%;
+  padding: 40px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-form-card h2 {
+  margin-bottom: 12px;
+  color: var(--color-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.contact-form-subtitle {
+  margin-bottom: 30px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 5. FORM ELEMENTS */
+
+.contact-form-card label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.contact-form-card .form-control {
+  min-height: 48px;
+  padding: 12px 15px;
+  color: var(--color-text);
+  background: #faf9f6;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  font-size: 14px;
+  box-shadow: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.contact-form-card textarea.form-control {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.contact-form-card .form-control:focus {
+  background: var(--color-white);
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(37, 141, 136, 0.12);
+}
+
+.contact-form-card .form-control::placeholder {
+  color: #999;
+  font-size: 13px;
+}
+
+.contact-form-card .form-control:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* 6. SUBMIT BUTTON */
+
+.contact-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 14px 28px;
+  color: var(--color-primary);
+  background: var(--color-gold);
+  border: 1px solid var(--color-gold);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition:
+    color var(--transition-normal),
+    background var(--transition-normal),
+    transform var(--transition-normal);
+}
+
+.contact-submit-button:hover:not(:disabled) {
+  color: var(--color-gold);
+  background: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.contact-submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* 7. RESPONSIVE DESIGN */
+
+@media (max-width: 991px) {
+  .contact-info {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-hero {
+    padding: 70px 15px;
+  }
+
+  .contact-section {
+    padding: 60px 0;
+  }
+
+  .contact-info h2 {
+    font-size: 30px;
+  }
+
+  .contact-form-card {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-hero h1 {
+    font-size: 36px;
+  }
+
+  .contact-hero p {
+    font-size: 14px;
+  }
+
+  .contact-info-card {
+    padding: 16px;
+    gap: 13px;
+  }
+
+  .contact-info-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
+  .contact-form-card {
+    padding: 22px 18px;
+  }
+
+  .contact-form-card h2 {
+    font-size: 24px;
+  }
+
+  .contact-submit-button {
+    width: 100%;
+  }
+}

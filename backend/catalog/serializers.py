@@ -8,6 +8,7 @@ from .models import (
     Product,
     ProductVariant,
     ProductImage,
+    Collection,
 )
 
 
@@ -204,4 +205,59 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         return ProductVariantSerializer(
             active_variants,
             many=True
+        ).data
+
+# ==========================================
+# 9. COLLECTION LIST SERIALIZER
+# ==========================================
+
+class CollectionListSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Collection
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "description",
+            "cover_image",
+        ]
+
+
+# ==========================================
+# 10. COLLECTION DETAIL SERIALIZER
+# ==========================================
+
+class CollectionDetailSerializer(serializers.ModelSerializer):
+
+    products = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Collection
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "description",
+            "cover_image",
+            "products",
+        ]
+
+    def get_products(self, obj):
+
+        active_products = obj.products.filter(
+            is_active=True,
+            category__is_active=True,
+            category__department__is_active=True
+        ).select_related(
+            "category",
+            "category__department"
+        ).prefetch_related(
+            "images"
+        )
+
+        return ProductListSerializer(
+            active_products,
+            many=True,
+            context=self.context
         ).data

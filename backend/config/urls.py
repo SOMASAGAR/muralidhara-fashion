@@ -26,6 +26,9 @@ urlpatterns = [
 
     # Orders APIs
     path('api/orders/', include('orders.urls')),
+
+    # Contact APIs
+    path('api/contact/', include('contact.urls')),
 ]
 
 

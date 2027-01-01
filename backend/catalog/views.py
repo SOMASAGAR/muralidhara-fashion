@@ -11,6 +11,11 @@ from .serializers import (
     ProductDetailSerializer,
 )
 
+from .models import Department, Category, Product, Collection
+from .serializers import (
+    CollectionListSerializer,
+    CollectionDetailSerializer
+)
 
 # ==========================================
 # 1. DEPARTMENT LIST API
@@ -144,4 +149,41 @@ class ProductDetailAPIView(generics.RetrieveAPIView):
             "images",
             "variants__size",
             "variants__colour"
+        )
+
+# ==========================================
+# 5. COLLECTION LIST API
+# ==========================================
+
+class CollectionListAPIView(generics.ListAPIView):
+
+    permission_classes = [AllowAny]
+    serializer_class = CollectionListSerializer
+
+    def get_queryset(self):
+
+        return Collection.objects.filter(
+            is_active=True
+        ).prefetch_related(
+            "products"
+        ).order_by("-created_at")
+
+
+# ==========================================
+# 6. COLLECTION DETAIL API
+# ==========================================
+
+class CollectionDetailAPIView(generics.RetrieveAPIView):
+
+    permission_classes = [AllowAny]
+    serializer_class = CollectionDetailSerializer
+    lookup_field = "slug"
+
+    def get_queryset(self):
+
+        return Collection.objects.filter(
+            is_active=True
+        ).prefetch_related(
+            "products__category__department",
+            "products__images"
         )

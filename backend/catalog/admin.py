@@ -3,6 +3,7 @@ from .models import (
     Department,
     Category,
     Product,
+    Collection,
     Size,
     Colour,
     ProductVariant,
@@ -101,9 +102,35 @@ class SizeAdmin(admin.ModelAdmin):
     search_fields = ("name", "code")
     list_filter = ("is_active",)
 
+# ==========================================
+# 7. COLLECTION ADMIN
+# ==========================================
+
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "slug",
+        "is_active",
+        "created_at",
+    )
+
+    search_fields = ("name", "description")
+    list_filter = ("is_active",)
+
+    prepopulated_fields = {
+        "slug": ("name",)
+    }
+
+    filter_horizontal = ("products",)
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
 
 # ==========================================
-# 7. COLOUR ADMIN
+# 8. COLOUR ADMIN
 # ==========================================
 
 @admin.register(Colour)
@@ -114,7 +141,7 @@ class ColourAdmin(admin.ModelAdmin):
 
 
 # ==========================================
-# 8. PRODUCT VARIANT ADMIN
+# 9. PRODUCT VARIANT ADMIN
 # ==========================================
 
 @admin.register(ProductVariant)
@@ -134,7 +161,7 @@ class ProductVariantAdmin(admin.ModelAdmin):
 
 
 # ==========================================
-# 9. PRODUCT IMAGE ADMIN
+# 10. PRODUCT IMAGE ADMIN
 # ==========================================
 
 @admin.register(ProductImage)

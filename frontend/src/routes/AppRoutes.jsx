@@ -8,6 +8,9 @@ import ProtectedRoute from './ProtectedRoute'
 import AdminRoute from './AdminRoute'
 
 import Home from '../pages/home/Home'
+import About from '../pages/about/About'
+import Contact from '../pages/contact/Contact'
+import HelpSupport from '../pages/help/HelpSupport'
 import Register from '../pages/auth/Register'
 import Login from '../pages/auth/Login'
 import Shop from '../pages/shop/Shop'
@@ -20,6 +23,9 @@ import Orders from '../pages/orders/Orders'
 import OrderDetail from '../pages/orders/OrderDetail'
 import Checkout from '../pages/orders/Checkout'
 import OrderSuccess from '../pages/orders/OrderSuccess'
+import DepartmentShop from '../pages/shop/DepartmentShop'
+import Collections from '../pages/collections/Collections'
+import CollectionDetail from '../pages/collections/CollectionDetail'
 
 import AdminOrders from '../pages/admin/AdminOrders'
 import AdminOrderDetail from '../pages/admin/AdminOrderDetail'
@@ -79,17 +85,32 @@ const AppRoutes = () => {
 
         <Route
           path="/shop/men"
-          element={<PlaceholderPage title="Men's Collection" />}
+          element={
+            <DepartmentShop
+              departmentSlug="men"
+             title="Men's Collection"
+            />
+          }
         />
 
         <Route
           path="/shop/women"
-          element={<PlaceholderPage title="Women's Collection" />}
+          element={
+            <DepartmentShop
+              departmentSlug="female"
+              title="Women's Collection"
+            />
+          }
         />
 
         <Route
           path="/collections"
-          element={<PlaceholderPage title="Collections" />}
+          element={<Collections />}
+        />
+
+        <Route
+          path="/collections/:slug"
+          element={<CollectionDetail />}
         />
 
         <Route
@@ -174,12 +195,17 @@ const AppRoutes = () => {
         {/* Brand Information */}
         <Route
           path="/about"
-          element={<PlaceholderPage title="About Muralidhara Fashion" />}
+          element={<About />}
         />
 
         <Route
           path="/contact"
-          element={<PlaceholderPage title="Contact Us" />}
+          element={<Contact />}
+        />
+
+        <Route
+          path="/help"
+          element={<HelpSupport />}
         />
 
       </Route>

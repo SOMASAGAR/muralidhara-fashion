@@ -5,6 +5,8 @@ from .views import (
     CategoryListAPIView,
     ProductListAPIView,
     ProductDetailAPIView,
+    CollectionListAPIView,
+    CollectionDetailAPIView
 )
 
 
@@ -31,5 +33,17 @@ urlpatterns = [
         "products/<slug:slug>/",
         ProductDetailAPIView.as_view(),
         name="product-detail"
+    ),
+
+    path(
+        "collections/",
+        CollectionListAPIView.as_view(),
+        name="collection-list"
+    ),
+
+    path(
+        "collections/<slug:slug>/",
+        CollectionDetailAPIView.as_view(),
+        name="collection-detail"
     ),
 ]
